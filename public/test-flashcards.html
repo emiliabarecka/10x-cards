@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Generowania Fiszek</title>
+    <style>
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .flashcard {
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .error {
+            color: red;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Test Generowania Fiszek</h1>
+
+        <textarea
+            id="inputText"
+            rows="5"
+            style="width: 100%"
+            placeholder="Wpisz tekst do wygenerowania fiszek..."
+        >Astro to nowoczesny framework do budowy stron internetowych. Oferuje wysoką wydajność dzięki częściowemu renderowaniu po stronie serwera. Framework ten pozwala na używanie wielu frameworków UI jednocześnie.</textarea>
+
+        <button onclick="generateFlashcards()">Generuj Fiszki</button>
+
+        <div id="error" class="error"></div>
+        <div id="results"></div>
+    </div>
+
+    <script>
+        async function generateFlashcards() {
+            const text = document.getElementById('inputText').value;
+            const errorDiv = document.getElementById('error');
+            const resultsDiv = document.getElementById('results');
+
+            errorDiv.textContent = '';
+            resultsDiv.innerHTML = 'Generowanie fiszek...';
+
+            try {
+                const response = await fetch('/api/flashcards/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text }),
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || 'Wystąpił błąd podczas generowania fiszek');
+                }
+
+                resultsDiv.innerHTML = data.map((flashcard, index) => `
+                    <div class="flashcard">
+                        <strong>Fiszka ${index + 1}:</strong><br>
+                        Przód: ${flashcard.front}<br>
+                        Tył: ${flashcard.back}
+                    </div>
+                `).join('');
+
+            } catch (error) {
+                errorDiv.textContent = error.message;
+                resultsDiv.innerHTML = '';
+            }
+        }
+    </script>
+</body>
+</html>
